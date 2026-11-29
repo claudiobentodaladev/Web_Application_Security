@@ -1,48 +1,65 @@
 const dns = require('dns');
 
-const promises = [];
-
 function generateSubdomains(length) {
-    const charset = 'abcdefghijklmnopqrstuvwxyz'.split('');
-    let subdomains = charset;
-    let subdomain;
-    let letter;
-    let temp;
+    if (!Number.isInteger(length) || length < 1) {
+        throw new TypeError('Length must be a positive integer');
+    }
 
-    for (let i = 1; i < length; i++) {
-        temp = [];
+    let subdomains = [''];
 
-        for (let k = 0; k < subdomains.length; k++) {
-            subdomain = subdomains[k];
-
-            for (let m = 0; m < charset.length; m++) {
-                letter = charset[m];
-                temp.push(subdomain + letter);
-            }
-
-        }
-
-        subdomains = temp
+    for (let i = 0; i < length; i++) {
+        subdomains = subdomains.flatMap((prefix) =>
+            'abcdefghijklmnopqrstuvwxyz'.split('').map((letter) => prefix + letter)
+        );
     }
 
     return subdomains;
 }
 
-const domain = "zonetransfer.me";
-const subdomains = generateSubdomains(4);
+async function resolveSubdomains(domain, length = 4, concurrency = 50) {
+    if (!domain) throw new TypeError('A domain is required');
+    if (!Number.isInteger(concurrency) || concurrency < 1) {
+        throw new TypeError('Concurrency must be a positive integer');
+    }
 
-subdomains.forEach((subdomain) => {
-    promises.push(new Promise((resolve, reject) => {
-        dns.resolve(`${subdomain}.${domain}`, function (err, ip) {
-            return resolve({ subdomain: subdomain, ip: ip });
-        });
-    }));
-});
+    const subdomains = generateSubdomains(length);
+    const resolver = new dns.promises.Resolver();
+    const results = [];
 
-Promise.all(promises).then(function (results) {
-    results.forEach((result) => {
-        if (!!result.ip) {
-            console.log(result);
-        }
+    for (let index = 0; index < subdomains.length; index += concurrency) {
+        const batch = subdomains.slice(index, index + concurrency);
+        const batchResults = await Promise.all(batch.map(async (subdomain) => {
+            try {
+                const addresses = await resolver.resolve4(`${subdomain}.${domain}`);
+                return { subdomain, addresses };
+            } catch (error) {
+                if (error.code === 'ENOTFOUND' || error.code === 'ENODATA') {
+                    return null;
+                }
+
+                throw error;
+            }
+        }));
+
+        results.push(...batchResults.filter(Boolean));
+    }
+
+    return results;
+}
+
+async function main() {
+    const domain = process.argv[2] || 'zonetransfer.me';
+    const length = Number.parseInt(process.argv[3] || '4', 10);
+
+    const results = await resolveSubdomains(domain, length);
+    results.forEach((result) => console.log(`${result.subdomain}.${domain} ${result.addresses.join(', ')}`));
+}
+
+if (require.main === module) {
+    main().catch((error) => {
+        console.error(error.message);
+        process.exitCode = 1;
     });
-});
+}
+
+module.exports = { generateSubdomains, resolveSubdomains };
