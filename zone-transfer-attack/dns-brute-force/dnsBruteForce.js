@@ -1,6 +1,6 @@
-const dns = require('dns');
+import dns from 'node:dns';
 
-function generateSubdomains(length) {
+export function generateSubdomains(length) {
     if (!Number.isInteger(length) || length < 1) {
         throw new TypeError('Length must be a positive integer');
     }
@@ -16,7 +16,7 @@ function generateSubdomains(length) {
     return subdomains;
 }
 
-async function resolveSubdomains(domain, length = 4, concurrency = 50) {
+export async function resolveBruteForceSubdomains(domain, length = 4, concurrency = 50) {
     if (!domain) throw new TypeError('A domain is required');
     if (!Number.isInteger(concurrency) || concurrency < 1) {
         throw new TypeError('Concurrency must be a positive integer');
@@ -44,22 +44,8 @@ async function resolveSubdomains(domain, length = 4, concurrency = 50) {
         results.push(...batchResults.filter(Boolean));
     }
 
+    results.forEach((result) => console.log(`${result.subdomain}.${domain} ${result.addresses.join(', ')}`));
     return results;
 }
 
-async function main() {
-    const domain = process.argv[2] || 'zonetransfer.me';
-    const length = Number.parseInt(process.argv[3] || '4', 10);
-
-    const results = await resolveSubdomains(domain, length);
-    results.forEach((result) => console.log(`${result.subdomain}.${domain} ${result.addresses.join(', ')}`));
-}
-
-if (require.main === module) {
-    main().catch((error) => {
-        console.error(error.message);
-        process.exitCode = 1;
-    });
-}
-
-module.exports = { generateSubdomains, resolveSubdomains };
+export default resolveBruteForceSubdomains;

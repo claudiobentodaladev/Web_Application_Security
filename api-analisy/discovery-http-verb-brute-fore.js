@@ -1,7 +1,5 @@
-async function discoverHTTPVerbs(url = '', options = {}) {
-    if (!url) {
-        throw new TypeError('A URL is required');
-    }
+export async function discoverHTTPVerbs(url = '', options = {}) {
+    if (!url) throw new TypeError('A URL is required');
 
     const verbs = options.verbs || ['POST', 'GET', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
     const timeoutMs = options.timeoutMs || 5000;
@@ -40,10 +38,4 @@ async function discoverHTTPVerbs(url = '', options = {}) {
     return results;
 }
 
-if (typeof window !== 'undefined') {
-    window.discoverHTTPVerbs = discoverHTTPVerbs;
-}
-
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = discoverHTTPVerbs;
-}
+export default discoverHTTPVerbs;

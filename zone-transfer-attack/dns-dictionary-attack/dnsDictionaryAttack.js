@@ -1,15 +1,18 @@
-const dns = require('dns');
-const fs = require('fs');
-const readline = require('readline');
+import dns from 'node:dns';
+import fs from 'node:fs';
+import readline from 'node:readline';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-async function resolveSubdomains(domain, inputFile, concurrency = 50) {
+export async function resolveDictionarySubdomains(domain, concurrency = 50) {
     if (!domain) throw new TypeError('A domain is required');
-    if (!inputFile) throw new TypeError('An input file is required');
 
     if (!Number.isInteger(concurrency) || concurrency < 1) {
         throw new TypeError('Concurrency must be a positive integer');
     }
 
+    const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
+    const inputFile = path.join(moduleDirectory, '..', 'subdomains-10000.txt');
     const resolver = new dns.promises.Resolver();
     const subdomains = [];
 
@@ -43,22 +46,8 @@ async function resolveSubdomains(domain, inputFile, concurrency = 50) {
         results.push(...batchResults.filter(Boolean));
     }
 
+    results.forEach((result) => console.log(`${result.subdomain}.${domain} ${result.addresses.join(', ')}`));
     return results;
 }
 
-async function main() {
-    const domain = process.argv[2] || 'zonetransfer.me';
-    const inputFile = process.argv[3] || require('path').join(__dirname, 'subdomains-10000.txt');
-
-    const results = await resolveSubdomains(domain, inputFile);
-    results.forEach((result) => console.log(`${result.subdomain}.${domain} ${result.addresses.join(', ')}`));
-}
-
-if (require.main === module) {
-    main().catch((error) => {
-        console.error(error.message);
-        process.exitCode = 1;
-    });
-}
-
-module.exports = resolveSubdomains;
+export default resolveDictionarySubdomains;
