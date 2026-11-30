@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 export async function resolveDictionarySubdomains(domain, concurrency = 50) {
     if (!domain) throw new TypeError('A domain is required');
-
     if (!Number.isInteger(concurrency) || concurrency < 1) {
         throw new TypeError('Concurrency must be a positive integer');
     }
@@ -21,9 +20,8 @@ export async function resolveDictionarySubdomains(domain, concurrency = 50) {
 
     for await (const line of lines) {
         const subdomain = line.trim();
-        if (subdomain) {
-            subdomains.push(subdomain);
-        }
+
+        if (subdomain) subdomains.push(subdomain);
     }
 
     const results = [];

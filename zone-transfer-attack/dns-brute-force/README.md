@@ -2,8 +2,6 @@
 
 ## Apply in `index.mjs`
 
-Set `runBruteForce = true` and leave the other flags as `false`:
-
 ```js
 import resolveBruteForceSubdomains from "./zone-transfer-attack/dns-brute-force/dnsBruteForce.js";
 

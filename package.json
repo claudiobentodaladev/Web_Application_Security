@@ -1,5 +1,5 @@
 {
   "name": "web-application-security",
-  "private": true,
+  "private": false,
   "type": "module"
 }

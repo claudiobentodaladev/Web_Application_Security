@@ -2,8 +2,6 @@
 
 ## Apply in `index.mjs`
 
-Set `runDictionary = true` and leave the other flags as `false`:
-
 ```js
 import resolveDictionarySubdomains from "./zone-transfer-attack/dns-dictionary-attack/dnsDictionaryAttack.js";
 

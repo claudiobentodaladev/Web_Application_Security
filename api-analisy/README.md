@@ -2,8 +2,6 @@
 
 ## Apply in `index.mjs`
 
-Set `runHTTP = true` and leave the other flags as `false`:
-
 ```js
 import discoverHTTPVerbs from "./api-analisy/discovery-http-verb-brute-fore.js";
 
